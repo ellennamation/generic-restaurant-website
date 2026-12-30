@@ -1,0 +1,22 @@
+---
+/** One path drawn as nested strokes, which reads as a striped ribbon of pasta.
+    Later paths sit over earlier ones, so a loop can cross itself. Their inner
+    strokes start a touch sooner than the outer ones, which hides the join. */
+interface Props { paths: string[]; width?: number; colors?: string[]; viewBox: string; class?: string; draw?: boolean; fit?: string }
+const { paths, width = 96, colors = ['var(--red)', 'var(--milk)', 'var(--leaf)', 'var(--milk)', 'var(--red)'], viewBox, class: cls, draw = false, fit = 'xMidYMid meet' } = Astro.props;
+const step = width / colors.length;
+---
+<svg class:list={['ribbon', cls, { draw }]} viewBox={viewBox} preserveAspectRatio={fit} aria-hidden="true" focusable="false">
+  {paths.map((d, p) => (
+    <g style={`--i:${p}`}>
+      {colors.map((c, i) => <path d={d} pathLength="1" fill="none" stroke={c} stroke-width={width - i * step} stroke-dasharray={p ? `0 ${(colors.length - 1 - i) * 0.0012} 2 0` : undefined} />)}
+    </g>
+  ))}
+</svg>
+<style>
+  .ribbon { overflow: visible; display: block; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw path { animation: draw .75s calc(var(--i) * .62s) cubic-bezier(.4, .1, .5, .95) backwards; }
+  }
+  @keyframes draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+</style>

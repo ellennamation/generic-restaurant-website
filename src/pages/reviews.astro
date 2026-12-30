@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Stars from '../components/Stars.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import { reviews, average, spread } from '../data/reviews';
+---
+<Base title="Reviews" description="A mocked Google Reviews page with invented sample reviews for Grano Rosso, a fictional restaurant." tone="green" current="reviews/">
+  <PageHead tone="green" title="Reviews" intro="The good, the loud Fridays, and what we did about them." />
+  <div class="band">
+    <div class="wrap">
+      <aside>
+        <h2>Google Reviews</h2>
+        <p class="big">{average.toFixed(1)}</p>
+        <Stars n={average} />
+        <p>From {reviews.length} reviews</p>
+        <ul class="spread">{spread.map((s) => <li><span>{s.stars} star</span><i><b style={`width:${(s.count / reviews.length) * 100}%`}></b></i><span>{s.count}</span></li>)}</ul>
+        <p class="note">Mock-up only. These reviews are invented and do not come from Google.</p>
+      </aside>
+      <div>
+        <div class="tools">
+          <label>Show<select id="rate"><option value="0">All ratings</option>{spread.filter((s) => s.count).map((s) => <option value={s.stars}>{s.stars} stars</option>)}</select></label>
+          <label>Sort by<select id="sort"><option value="new">Newest</option><option value="high">Highest rated</option><option value="low">Lowest rated</option></select></label>
+        </div>
+        <p id="count" aria-live="polite" class="note">Showing {reviews.length} reviews</p>
+        <div id="list">{reviews.map((r) => <ReviewCard review={r} showReply />)}</div>
+      </div>
+    </div>
+  </div>
+</Base>
+<script>
+  const list = document.getElementById('list')!, count = document.getElementById('count')!;
+  const rate = document.getElementById('rate') as HTMLSelectElement, sort = document.getElementById('sort') as HTMLSelectElement;
+  const cards = [...list.children] as HTMLElement[];
+  const update = () => {
+    const age = (c: HTMLElement) => Number(c.dataset.age), stars = (c: HTMLElement) => Number(c.dataset.stars);
+    const dir = { new: 0, high: -1, low: 1 }[sort.value] ?? 0;
+    cards.sort((a, b) => dir * (stars(a) - stars(b)) || age(a) - age(b));
+    let n = 0;
+    for (const c of cards) { c.hidden = rate.value !== '0' && c.dataset.stars !== rate.value; if (!c.hidden) n++; }
+    list.append(...cards);
+    count.textContent = `Showing ${n} ${n === 1 ? 'review' : 'reviews'}`;
+  };
+  rate.addEventListener('change', update); sort.addEventListener('change', update);
+  update();
+</script>
+<style>
+  .band > .wrap { display: grid; grid-template-columns: 320px 1fr; gap: clamp(36px, 6vw, 88px); align-items: start; }
+  .head :global(.wrap) { display: block; }
+  aside { position: sticky; top: 110px; }
+  aside h2 { font-size: 34px; }
+  .big { font: 400 120px/1 var(--display); color: var(--red); margin-top: 10px; }
+  .spread { list-style: none; padding: 0; margin: 20px 0; }
+  .spread li { display: grid; grid-template-columns: 52px 1fr 24px; gap: 12px; align-items: center; padding: 4px 0; }
+  .spread i { height: 12px; background: #dbe5d0; }
+  .spread b { display: block; height: 100%; background: var(--green); }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 460px; }
+  #count { margin: 16px 0; }
+  #list { columns: 2; column-gap: 18px; }
+  #list > :global(*) { break-inside: avoid; margin-bottom: 18px; }
+  @media (max-width: 1040px) { #list { columns: 1; } }
+  @media (max-width: 760px) { .band > .wrap { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

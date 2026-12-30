@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, maxParty } from '../data/site';
+---
+<Base title="Reservations" description="Book a table for one to eight at Grano Rosso in Lincoln's Haymarket, up to 60 days ahead." tone="green" current="reservations/">
+  <PageHead tone="green" title="Reserve a table" intro={`Book online for up to ${maxParty} guests. For a larger group, call ${site.phone}.`} />
+  <div class="band">
+    <div class="wrap" id="booking">
+      <form id="form" novalidate>
+        <section>
+          <h2>When</h2>
+          <div class="pair">
+            <label>Guests<select id="party" name="party">{Array.from({ length: maxParty }, (_, i) => <option value={i + 1} selected={i === 1}>{i + 1} {i ? 'guests' : 'guest'}</option>)}</select></label>
+            <label>Date<input type="date" id="date" name="date" required /></label>
+          </div>
+          <fieldset aria-describedby="time-error"><legend>Time</legend><div id="times"></div><p id="times-note" class="note" aria-live="polite"></p><p class="error" id="time-error"></p></fieldset>
+          <fieldset><legend>Where would you like to sit?</legend>
+            <div class="chips">{['No preference', 'Dining room', 'Bar', 'Patio, weather permitting'].map((s, i) => <label><input type="radio" name="seat" value={s} checked={!i} /><span>{s}</span></label>)}</div>
+          </fieldset>
+        </section>
+        <section>
+          <h2>Who</h2>
+          <div class="pair">
+            <label>Name<input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><span class="error" id="name-error"></span></label>
+            <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error" /><span class="error" id="phone-error"></span></label>
+          </div>
+          <label>Email<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" /><span class="error" id="email-error"></span></label>
+          <label>Occasion, optional<select id="occasion" name="occasion"><option value="">None</option><option>Birthday</option><option>Anniversary</option><option>Date night</option><option>Business dinner</option></select></label>
+          <label>Anything we should know, optional<textarea id="notes" name="notes" rows="3" maxlength="400" placeholder="Allergies, a high chair, step-free seating"></textarea></label>
+        </section>
+        <button class="btn">Confirm reservation</button>
+        <p class="note">This is a demo. Nothing you type is sent or saved.</p>
+      </form>
+      <aside class="ticket red" aria-label="Your reservation so far">
+        <h2>Your table</h2>
+        <p id="t-party"></p><p id="t-date"></p><p id="t-time"></p><p id="t-seat"></p>
+        <p class="rules">We hold tables for 15 minutes. Plans change, so call us if you need to move or cancel.</p>
+      </aside>
+      <section id="done" class="leaf" tabindex="-1" hidden>
+        <h2></h2><p id="d-line"></p><p id="d-code"></p>
+        <p>On a live site, a confirmation email would arrive now. This is a demo, so nothing was booked or sent.</p>
+        <button class="btn" type="button" id="again">Make another reservation</button>
+      </section>
+    </div>
+  </div>
+</Base>
+<script>
+  import { slotsFor, iso, lastDate, nextOpenDate, clock, longDate, parse } from '../scripts/dates';
+  import { validate } from '../scripts/forms';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('form'), party = $<HTMLSelectElement>('party'), date = $<HTMLInputElement>('date');
+  const times = $('times'), note = $('times-note'), timeError = $('time-error');
+  const chosen = (name: string) => form.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)?.value;
+
+  const summary = () => {
+    const n = Number(party.value), t = chosen('time');
+    $('t-party').textContent = `${n} ${n === 1 ? 'guest' : 'guests'}`;
+    $('t-date').textContent = date.value ? longDate(date.value) : 'Choose a date';
+    $('t-time').textContent = t ? clock(Number(t)) : 'Choose a time';
+    $('t-seat').textContent = chosen('seat') === 'No preference' ? 'Any seat' : chosen('seat')!;
+  };
+
+  const drawTimes = () => {
+    const kept = chosen('time');
+    times.replaceChildren();
+    timeError.textContent = '';
+    const inRange = date.value && date.value >= date.min && date.value <= date.max;
+    const slots = inRange ? slotsFor(date.value, Number(party.value)) : [];
+    for (const s of slots) {
+      const label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span');
+      input.type = 'radio'; input.name = 'time'; input.value = String(s.minutes);
+      input.disabled = !s.free; input.checked = s.free && input.value === kept;
+      text.textContent = clock(s.minutes);
+      if (!s.free) label.title = 'Fully booked';
+      label.append(input, text); times.append(label);
+    }
+    note.textContent = !date.value ? 'Choose a date to see times.'
+      : !inRange ? 'We take bookings from today up to 60 days ahead.'
+      : !slots.length ? (date.value === iso(new Date()) && parse(date.value).getDay() !== 1 ? 'No more tables today. Please try another date.' : `We’re closed on ${longDate(date.value)}. Please try another date.`)
+      : slots.some((s) => s.free) ? 'Crossed-out times are fully booked.'
+      : 'Every table is taken that evening. Please try another date.';
+    summary();
+  };
+
+  const reset = () => {
+    form.reset();
+    date.min = iso(new Date()); date.max = iso(lastDate()); date.value = iso(nextOpenDate());
+    drawTimes();
+  };
+  reset();
+  const q = new URLSearchParams(location.search);
+  if ([...party.options].some((o) => o.value === q.get('party'))) party.value = q.get('party')!;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('date') ?? '')) date.value = q.get('date')!;
+  drawTimes();
+
+  party.addEventListener('change', drawTimes);
+  date.addEventListener('change', drawTimes);
+  form.addEventListener('change', () => { if (chosen('time')) timeError.textContent = ''; summary(); });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fieldsOk = validate(form), time = chosen('time');
+    timeError.textContent = time ? '' : 'Choose a time for your table.';
+    if (!time) { (times.querySelector<HTMLElement>('input:not(:disabled)') ?? date).focus(); return; }
+    if (!fieldsOk) return;
+    const n = Number(party.value), done = $('done');
+    done.querySelector('h2')!.textContent = `See you soon, ${$<HTMLInputElement>('name').value.trim().split(/\s+/)[0]}`;
+    $('d-line').textContent = `Table for ${n}, ${longDate(date.value)} at ${clock(Number(time))}.`;
+    $('d-code').textContent = `Sample confirmation code: GR-${Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '7')}`;
+    $('booking').classList.add('booked');
+    done.hidden = false; done.focus(); done.scrollIntoView({ block: 'center' });
+  });
+  $('again').addEventListener('click', () => { $('done').hidden = true; $('booking').classList.remove('booked'); reset(); party.focus(); });
+</script>
+<style>
+  #booking { display: grid; grid-template-columns: 1fr 350px; gap: clamp(36px, 6vw, 90px); align-items: start; }
+  #booking.booked { grid-template-columns: 1fr; }
+  .booked form, .booked .ticket { display: none; }
+  form section { display: grid; gap: 24px; margin-bottom: 52px; }
+  form h2 { font-size: 42px; color: var(--red); }
+  fieldset { border: 0; padding: 0; }
+  #times, .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  #times-note { margin-top: 10px; }
+  :is(#times, .chips) :global(label) { position: relative; cursor: pointer; }
+  :is(#times, .chips) :global(input) { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+  :is(#times, .chips) :global(span) { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1.5px solid var(--green); border-radius: 99px; background: var(--white); font-weight: 600; }
+  :is(#times, .chips) :global(input:hover:not(:disabled) + span) { background: var(--leaf); }
+  :is(#times, .chips) :global(input:checked + span) { background: var(--green) !important; color: var(--milk); }
+  :is(#times, .chips) :global(input:focus-visible + span) { outline: 3px solid var(--red); outline-offset: 2px; }
+  #times :global(input:disabled) { cursor: not-allowed; }
+  #times :global(input:disabled + span) { background: none; border-color: #a9b5aa; color: #5f7065; text-decoration: line-through; font-weight: 450; }
+  form > .note { margin-top: 14px; }
+  .ticket { position: sticky; top: 100px; padding: 36px 32px; border-radius: 0 120px 0 0; }
+  .ticket h2 { font-size: 38px; margin-bottom: 22px; }
+  .ticket p:not(.rules) { font: 400 25px/1.25 var(--display); padding: 11px 0; border-top: 1.5px solid rgb(255 255 255 / .45); }
+  .rules { font-size: 16px; margin-top: 18px; }
+  #done { padding: clamp(32px, 6vw, 80px); border-radius: 0 160px 0 0; outline: 0; }
+  #done p { margin-top: 16px; } #d-line { font: 400 27px/1.25 var(--display); } #done .btn { margin-top: 26px; }
+  @media (max-width: 900px) { #booking { grid-template-columns: 1fr; } .ticket { position: static; } }
+</style>

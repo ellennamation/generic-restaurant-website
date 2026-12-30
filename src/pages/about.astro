@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { photos, src } from '../data/photos';
+import { url } from '../data/site';
+const day = [
+  ['Morning', 'Dough is mixed and left to rest. The ragù goes on.'],
+  ['Early afternoon', 'Pasta is rolled, cut and shaped by hand, six kinds a day.'],
+  ['4 pm', 'The staff eat together. New dishes get argued over here.'],
+  ['4:30 pm', 'Doors open. On Sundays, half an hour sooner.'],
+];
+const people = [
+  ['Renata Kozel', 'Co-owner, dining room', 'Grew up on a wheat farm outside Crete, Nebraska. Chooses the wine, knows the regulars, and is behind the kolache.'],
+  ['Paolo Ferrante', 'Co-owner, chef', 'Learned pasta from an aunt in Abruzzo and pizza from a very strict boss in Naples. Still tastes every sauce.'],
+  ['Mai Tran', 'Pasta and pastry', 'Started as a dishwasher in our first year. Now runs the afternoon pasta table and the dessert menu.'],
+];
+---
+<Base title="About" description="How a Nebraska wheat farmer's kid and a cook from Abruzzo came to open Grano Rosso in Lincoln's Haymarket." tone="leaf" current="about/">
+  <PageHead tone="leaf" title="Two families, one bag of flour" intro="Grano Rosso opened in 2014 with nine tables. We have fourteen now, and that is plenty." />
+  <section class="band">
+    <div class="wrap split">
+      <img src={src('grain', 900, 1050)} width="900" height="1050" alt={photos.grain.alt} loading="lazy" />
+      <div>
+        <h2>It started as a bet</h2>
+        <p>Paolo said good pasta needed Italian flour. Renata, whose family has grown hard red winter wheat for four generations, drove home and came back with fifty pounds of it.</p>
+        <p>On its own it was too soft. Blended with semola, it was the best dough either of them had made: a little nutty, a little rust-colored, with a proper bite. They named the restaurant after it.</p>
+        <p>The recipe has barely changed. Most of the menu is what Paolo’s family cooked in Abruzzo, with room for what grows here, such as sweet corn, honey, beef and beets.</p>
+      </div>
+    </div>
+  </section>
+  <section class="band green">
+    <div class="wrap">
+      <h2>A day at the pasta table</h2>
+      <ol>{day.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Who you’ll meet</h2>
+      <ul>{people.map(([n, r, t]) => <li><h3>{n}</h3><p class="role">{r}</p><p>{t}</p></li>)}</ul>
+    </div>
+  </section>
+  <section class="band red">
+    <div class="wrap split flip">
+      <div>
+        <h2>How we buy</h2>
+        <p>Wheat, beef, honey and summer vegetables come from Nebraska growers. Olive oil, semola, tomatoes and hard cheese come from Italy, because that is where the good ones are.</p>
+        <p>We print what is in season and take it off when it isn’t.</p>
+        <a class="btn" href={url('menu/')}>See the menu</a>
+      </div>
+      <img src={src('table', 1100, 820)} width="1100" height="820" alt={photos.table.alt} loading="lazy" />
+    </div>
+  </section>
+</Base>
+<style>
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(36px, 7vw, 110px); align-items: center; }
+  .split p { margin-top: 20px; max-width: 58ch; }
+  .split img { width: 100%; height: auto; border-radius: 999px 999px 0 0; }
+  .flip img { border-radius: 0 0 0 50%; }
+  .flip .btn { margin-top: 28px; }
+  ol, ul { list-style: none; padding: 0; margin-top: 44px; display: grid; gap: 32px clamp(24px, 4vw, 56px); }
+  ol { grid-template-columns: repeat(4, 1fr); }
+  ol li { border-top: 10px solid var(--red); padding-top: 20px; }
+  ol li:nth-child(even) { border-color: var(--leaf); }
+  ol p { margin-top: 8px; }
+  ul { grid-template-columns: repeat(3, 1fr); }
+  ul h3 { font-size: 30px; }
+  .role { color: var(--red); font-weight: 650; margin: 4px 0 12px; }
+  @media (max-width: 860px) { .split, ul { grid-template-columns: 1fr; } ol { grid-template-columns: 1fr 1fr; } .split > img:first-child { max-width: 420px; } }
+  @media (max-width: 480px) { ol { grid-template-columns: 1fr; } }
+</style>

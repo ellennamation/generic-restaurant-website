@@ -1,0 +1,54 @@
+---
+import '@fontsource/gloock';
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/global.css';
+import { site, nav, hoursTable, url } from '../data/site';
+interface Props { title?: string; description: string; tone?: 'green' | 'red' | 'leaf'; current?: string }
+const { title, description, tone = 'green', current } = Astro.props;
+const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaurant in Lincoln, Nebraska`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content={{ green: '#123b2a', red: '#cc2f19', leaf: '#b7cf83' }[tone]} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['top band', tone]}>
+      <a class="brand" href={url()}>{site.name}</a>
+      <nav id="nav" aria-label="Main">
+        {nav.map(([label, path]) => <a href={url(path)} aria-current={current === path ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <a class="btn small" href={url('reservations/')} aria-current={current === 'reservations/' ? 'page' : undefined}>Reserve</a>
+      <button id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+    </header>
+    <main id="main"><slot /></main>
+    <div class="stripes" aria-hidden="true"></div>
+    <footer class="band green">
+      <div class="wrap foot">
+        <div><p class="brand">{site.name}</p><p>Handmade pasta and pizza<br />in Lincoln, Nebraska</p></div>
+        <div><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p></div>
+        <div><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl></div>
+        <nav aria-label="Footer"><h2>Explore</h2>{[...nav, ['Reservations', 'reservations/']].map(([label, path]) => <a href={url(path)}>{label}</a>)}</nav>
+      </div>
+      <p class="wrap fine">{site.name} is a fictional restaurant, built as a portfolio sample. The people, reviews, address and phone number are invented. Photography from Unsplash.</p>
+    </footer>
+    <script>
+      const burger = document.getElementById('burger')!;
+      const top = document.querySelector('.top')!;
+      const set = (open: boolean) => { top.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); };
+      burger.addEventListener('click', () => set(!top.classList.contains('open')));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && top.classList.contains('open')) { set(false); burger.focus(); }
+      });
+    </script>
+  </body>
+</html>

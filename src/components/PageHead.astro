@@ -1,0 +1,26 @@
+---
+import Ribbon from './Ribbon.astro';
+interface Props { title: string; intro: string; tone: 'green' | 'red' | 'leaf' }
+const { title, intro, tone } = Astro.props;
+const colors = {
+  green: ['var(--red)', 'var(--milk)', 'var(--leaf)', 'var(--milk)', 'var(--red)'],
+  red: ['var(--green)', 'var(--milk)', 'var(--leaf)', 'var(--milk)', 'var(--green)'],
+  leaf: ['var(--red)', 'var(--milk)', 'var(--green)', 'var(--milk)', 'var(--red)'],
+}[tone];
+---
+<section class:list={['head band', tone]}>
+  <Ribbon class="swoop" draw width={110} colors={colors} viewBox="0 0 700 420"
+    paths={['M-1100 660C-200 660 470 540 470 230A130 130 0 0 0 340 100', 'M352 100L340 100A130 130 0 0 0 210 230C210 420 460 420 1500 250']} />
+  <div class="wrap"><h1>{title}</h1><p>{intro}</p><slot /></div>
+</section>
+<style>
+  .head { position: relative; overflow: clip; padding-block: clamp(44px, 7vw, 100px) clamp(56px, 8vw, 116px); }
+  .wrap { position: relative; }
+  h1 { font-size: clamp(44px, 7vw, 92px); }
+  p { font-size: clamp(17px, 1.6vw, 20px); max-width: 36ch; margin-top: 18px; }
+  .head :global(.swoop) { position: absolute; right: 0; top: 0; height: 100%; width: 52%; }
+  @media (max-width: 760px) {
+    .head { padding-bottom: 210px; }
+    .head :global(.swoop) { top: auto; bottom: 0; width: 100%; height: 200px; }
+  }
+</style>
