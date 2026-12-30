@@ -30,7 +30,7 @@ import { site, maxParty } from '../data/site';
           <label>Anything we should know, optional<textarea id="notes" name="notes" rows="3" maxlength="400" placeholder="Allergies, a high chair, step-free seating"></textarea></label>
         </section>
         <button class="btn">Confirm reservation</button>
-        <p class="note">This is a demo. Nothing you type is sent or saved.</p>
+        <p class="demo"><strong>This is a demo.</strong> Nothing you type is sent or saved.</p>
       </form>
       <aside class="ticket red" aria-label="Your reservation so far">
         <h2>Your table</h2>
@@ -122,8 +122,8 @@ import { site, maxParty } from '../data/site';
   #times-note { margin-top: 10px; }
   #times :global(input:disabled) { cursor: not-allowed; }
   #times :global(input:disabled + span) { background: none; border-color: #a9b5aa; color: #5f7065; text-decoration: line-through; font-weight: 450; }
-  form > .note { margin-top: 14px; }
-  .ticket { position: sticky; top: 100px; padding: 36px 32px; border-radius: 0 120px 0 0; }
+  form > .demo { margin-top: 20px; }
+  .ticket { position: sticky; top: calc(var(--head) + 24px); padding: 36px 32px; border-radius: 0 120px 0 0; }
   .ticket h2 { font-size: 38px; margin-bottom: 22px; }
   .ticket p:not(.rules) { font: 400 25px/1.25 var(--display); padding: 11px 0; border-top: 1.5px solid rgb(255 255 255 / .45); }
   .rules { font-size: 16px; margin-top: 18px; }

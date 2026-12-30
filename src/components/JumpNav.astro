@@ -15,7 +15,7 @@ const { label, items } = Astro.props as { label: string; items: string[][] };
   links.forEach((_, id) => seen.observe(document.getElementById(id)!));
 </script>
 <style>
-  .jump { position: sticky; top: 72px; z-index: 5; padding-inline: max(5vw, 20px); }
+  .jump { position: sticky; top: var(--head); z-index: 5; padding-inline: max(5vw, 20px); }
   .jump .wrap { position: relative; display: flex; gap: 8px 34px; overflow-x: auto; scrollbar-width: none; }
   .jump a { flex: none; padding: 15px 0 12px; text-decoration: none; font-weight: 650; border-bottom: 4px solid transparent; }
   .jump a:hover, .jump a[aria-current] { border-color: var(--red); }

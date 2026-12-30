@@ -4,6 +4,7 @@ import Ribbon from '../components/Ribbon.astro';
 import Stars from '../components/Stars.astro';
 import ReviewCard from '../components/ReviewCard.astro';
 import { photos, src, type PhotoKey } from '../data/photos';
+import { menu } from '../data/menu';
 import { reviews, average } from '../data/reviews';
 import { site, hoursTable, maxParty, url } from '../data/site';
 
@@ -30,7 +31,7 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
       <div class="copy">
         <h1>Handmade pasta from Nebraska red wheat</h1>
         <p>A small Italian restaurant in Lincoln’s Haymarket, open for dinner Tuesday to Sunday.</p>
-        <div class="acts"><a class="btn" href={url('reservations/')}>Reserve a table</a><a href={url('menu/')}>See the menu</a></div>
+        <div class="acts"><a class="btn" href={url('reservations/')}>Reserve a table</a><a class="btn menu" href={url('menu/')}>See the menu</a></div>
       </div>
       <div class="art">
         <Ribbon draw width={92} viewBox="0 0 600 600" paths={[
@@ -66,13 +67,14 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
 
   <section class="band red">
     <div class="wrap">
-      <div class="row"><h2>What the regulars order</h2><a href={url('menu/')}>See the full menu</a></div>
+      <div class="row"><h2>What the regulars order</h2><a class="btn" href={url('menu/')}>See the full menu</a></div>
       <ul class="plates">
         {plates.map((p) => (
           <li><img src={src(p.photo, 700, 700)} width="700" height="700" alt={photos[p.photo].alt} loading="lazy" />
-            <h3>{p.name} <span>${p.price}</span></h3><p>{p.text}</p></li>
+            <h3>{p.name} <span class="price">${p.price}</span></h3><p>{p.text}</p></li>
         ))}
       </ul>
+      <nav class="courses" aria-label="Menu sections">{menu.map((s) => <a href={url(`menu/#${s.id}`)}>{s.title}</a>)}</nav>
     </div>
   </section>
 
@@ -98,7 +100,8 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
         <h2>Google Reviews</h2>
         <p class="big">{average.toFixed(1)}</p>
         <Stars n={average} />
-        <p>From {reviews.length} reviews. This is a mock-up with invented sample reviews.</p>
+        <p>From {reviews.length} reviews</p>
+        <p class="demo"><strong>Not real reviews.</strong> This is a mock-up, and every review is invented.</p>
         <a class="btn" href={url('reviews/')}>Read all reviews</a>
       </div>
       <div class="rail" tabindex="0" role="region" aria-label="Sample reviews, scrolls sideways">
@@ -180,6 +183,11 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
   .plates { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: 48px; }
   .plates img { border-radius: 50%; width: 100%; height: auto; margin-bottom: 24px; }
   .plates h3 { display: flex; justify-content: space-between; gap: 12px; font-size: 28px; margin-bottom: 8px; }
+
+  .plates .price { color: inherit; font-size: 22px; }
+  .courses { display: flex; flex-wrap: wrap; gap: 6px clamp(22px, 3.4vw, 48px); margin-top: 52px; padding-top: 26px; border-top: 2px solid rgb(255 255 255 / .6); font: 400 clamp(26px, 2.7vw, 36px)/1.4 var(--display); }
+  .courses a { text-decoration: none; }
+  .courses a:hover { text-decoration: underline; }
 
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; grid-auto-flow: dense; }
   .tiles li { aspect-ratio: 1; }

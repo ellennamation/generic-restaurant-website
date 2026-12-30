@@ -24,7 +24,7 @@ const pans: [string, [string, number, number][]][] = [
         {pans.map(([group, rows], i) => (
           <tbody>
             <tr><th scope="rowgroup">{group}</th><th scope="col">{i ? <span class="sr">Half pan</span> : 'Half'}</th><th scope="col">{i ? <span class="sr">Full pan</span> : 'Full'}</th></tr>
-            {rows.map(([n, h, f]) => <tr><td>{n}</td><td>${h}</td><td>${f}</td></tr>)}
+            {rows.map(([n, h, f]) => <tr><td>{n}</td><td class="price">${h}</td><td class="price">${f}</td></tr>)}
           </tbody>
         ))}
       </table>
@@ -53,7 +53,7 @@ const pans: [string, [string, number, number][]][] = [
         <fieldset><legend>How should it get there?</legend><div class="chips">{['Pickup', 'Delivery in Lincoln'].map((s, i) => <label><input type="radio" name="how" value={s} checked={!i} /><span>{s}</span></label>)}</div></fieldset>
         <label>Dishes you like, allergies, anything else, optional<textarea id="details" name="details" rows="5"></textarea></label>
         <div><button class="btn">Request a quote</button></div>
-        <p class="note">This is a demo. Nothing you type is sent or saved.</p>
+        <p class="demo"><strong>This is a demo.</strong> Nothing you type is sent or saved.</p>
       </form>
       <div id="asked" class="done leaf" tabindex="-1" hidden><h2>We’d love to cook for you</h2><p id="a-line"></p><p>On a live site, a quote would follow within a day. This is a demo, so nothing was sent.</p></div>
       <aside><h3>Rather talk it through?</h3><p>Call <a href={site.phoneHref}>{site.phone}</a> after 2 pm, Tuesday to Sunday.</p></aside>
@@ -76,8 +76,8 @@ const pans: [string, [string, number, number][]][] = [
   tbody:first-child th { padding-top: 0; }
   th:first-child { font: 400 28px/1.2 var(--display); color: var(--red); }
   td { padding: 12px 0; border-bottom: 1.5px solid #cbd6c3; }
-  :is(td, th) + :is(td, th) { text-align: right; width: 76px; }
-  td + td { font: 400 21px/1.3 var(--display); }
+  :is(td, th) + :is(td, th) { text-align: right; width: 84px; }
+  td { vertical-align: baseline; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   ol { list-style: none; padding: 0; margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(24px, 4vw, 56px); }
   ol li { border-top: 10px solid var(--red); padding-top: 20px; } ol li:nth-child(2) { border-color: var(--leaf); }

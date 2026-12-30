@@ -15,7 +15,7 @@ import { reviews, average, spread } from '../data/reviews';
         <Stars n={average} />
         <p>From {reviews.length} reviews</p>
         <ul class="spread">{spread.map((s) => <li><span>{s.stars} star</span><i><b style={`width:${(s.count / reviews.length) * 100}%`}></b></i><span>{s.count}</span></li>)}</ul>
-        <p class="note">Mock-up only. These reviews are invented and do not come from Google.</p>
+        <p class="demo"><strong>Not real reviews.</strong> This is a mock-up. Every review here is invented, and none come from Google.</p>
       </aside>
       <div>
         <div class="tools">
@@ -47,7 +47,7 @@ import { reviews, average, spread } from '../data/reviews';
 <style>
   .band > .wrap { display: grid; grid-template-columns: 320px 1fr; gap: clamp(36px, 6vw, 88px); align-items: start; }
   .head :global(.wrap) { display: block; }
-  aside { position: sticky; top: 110px; }
+  aside { position: sticky; top: calc(var(--head) + 28px); }
   aside h2 { font-size: 34px; }
   .big { font: 400 120px/1 var(--display); color: var(--red); margin-top: 10px; }
   .spread { list-style: none; padding: 0; margin: 20px 0; }

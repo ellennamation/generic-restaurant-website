@@ -23,14 +23,18 @@ const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaura
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="sticky">
+    <aside class="sample" aria-label="Notice"><p><strong>Not a real restaurant.</strong> Portfolio sample<span>: nothing you book, order or send goes anywhere</span>.</p></aside>
     <header class:list={['top band', tone]}>
       <a class="brand" href={url()}>{site.name}</a>
       <nav id="nav" aria-label="Main">
-        {nav.map(([label, path]) => <a href={url(path)} aria-current={current === path ? 'page' : undefined}>{label}</a>)}
+        {nav.map(([label, path]) => <a href={url(path)} class:list={{ 'in-panel': path === 'menu/' }} aria-current={current === path ? 'page' : undefined}>{label}</a>)}
       </nav>
+      <a class="btn small menu" href={url('menu/')} aria-current={current === 'menu/' ? 'page' : undefined}>Menu</a>
       <a class="btn small" href={url('reservations/')} aria-current={current === 'reservations/' ? 'page' : undefined}>Reserve</a>
-      <button id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+      <button id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Site navigation"><span></span><span></span></button>
     </header>
+    </div>
     <main id="main"><slot /></main>
     <div class="stripes" aria-hidden="true"></div>
     <footer class="band green">
@@ -50,7 +54,7 @@ const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaura
         <div><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl></div>
         <nav aria-label="Footer"><h2>Explore</h2><ul>{footerNav.map(([label, path]) => <li><a href={url(path)}>{label}</a></li>)}</ul></nav>
       </div>
-      <p class="wrap fine">{site.name} is a fictional restaurant, built as a portfolio sample. The people, reviews, address and phone number are invented. Photography from Unsplash.</p>
+      <div class="wrap fine"><p class="demo"><strong>{site.name} is not a real restaurant.</strong> It is a portfolio sample. The people, reviews, address and phone number are all invented.</p><p>Photography from Unsplash.</p></div>
     </footer>
     <script>
       import { demoForm } from '../scripts/forms';

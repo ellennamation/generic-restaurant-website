@@ -28,7 +28,7 @@ import { site } from '../data/site';
         <label>From<input id="from" name="from" autocomplete="name" maxlength="40" required data-error="Enter your name." aria-describedby="from-error" /><span class="error" id="from-error"></span></label>
         <label>Message, optional<textarea id="message" name="message" rows="3" maxlength="200"></textarea></label>
         <div><button class="btn" id="buy">Send a $50 gift card</button></div>
-        <p class="note">This is a demo. There is no payment step, and no card is sent. On a live site, a payment provider would take over here.</p>
+        <p class="demo"><strong>This is a demo.</strong> There is no payment step, and no card is sent. On a live site, a payment provider would take over here.</p>
       </form>
       <div id="given" class="done leaf" tabindex="-1" hidden><h2>That’s a good present</h2><p id="g-line"></p><p>This is a demo, so nothing was charged and no card was sent.</p></div>
     </div>
@@ -55,7 +55,7 @@ import { site } from '../data/site';
 </script>
 <style>
   .cols { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(36px, 7vw, 100px); align-items: start; }
-  .preview { position: sticky; top: 110px; }
+  .preview { position: sticky; top: calc(var(--head) + 28px); }
   #card { position: relative; overflow: hidden; aspect-ratio: 1.586; border-radius: 18px; box-shadow: 0 16px 36px rgb(11 42 29 / .25); transition: background .2s; }
   #card.green { --a: var(--red); --b: var(--milk); --c: var(--leaf); }
   #card.red { --a: var(--green); --b: var(--milk); --c: var(--leaf); }

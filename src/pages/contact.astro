@@ -23,7 +23,7 @@ import { site, hoursTable, url } from '../data/site';
           <label>About<select id="topic" name="topic"><option>A question</option><option>Feedback on a visit</option><option>Allergies and access</option><option>Something I left behind</option></select></label>
           <label>Message<textarea id="message" name="message" rows="6" required data-error="Write a message." aria-describedby="message-error"></textarea><span class="error" id="message-error"></span></label>
           <div><button class="btn">Send message</button></div>
-          <p class="note">This is a demo. Nothing you type is sent or saved. To book, use the <a href={url('reservations/')}>reservations page</a>.</p>
+          <p class="demo"><strong>This is a demo.</strong> Nothing you type is sent or saved. To book, use the <a href={url('reservations/')}>reservations page</a>.</p>
         </form>
         <div id="sent" class="done leaf" tabindex="-1" hidden><h2>Thank you</h2><p>On a live site, we would reply within a day. This is a demo, so your message was not sent.</p></div>
       </div>
