@@ -24,6 +24,12 @@ npm run build    # static files in dist/
 | Photos | `src/data/photos.ts` |
 | Colors and type | top of `src/styles/global.css` |
 
+## Publishing
+
+Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/pages.yml`). Live at https://ellennamation.github.io/generic-restaurant-website/
+
+To use a custom domain, set it under Settings > Pages, add the DNS record GitHub asks for, then run the workflow again.
+
 ## What is mocked
 
 - **Reservations:** availability is generated in `slotsFor()` in `src/scripts/dates.ts`. Nothing is sent or saved. Replace that function and the form's submit handler to connect a booking service.
