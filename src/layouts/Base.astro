@@ -50,7 +50,7 @@ const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaura
       </div>
       <div class="wrap foot">
         <div><p class="brand">{site.name}</p><p>Handmade pasta and pizza<br />in Lincoln, Nebraska</p><Social /></div>
-        <div><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p></div>
+        <div><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p>{site.phone}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p></div>
         <div><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl></div>
         <nav aria-label="Footer"><h2>Explore</h2><ul>{footerNav.map(([label, path]) => <li><a href={url(path)}>{label}</a></li>)}</ul></nav>
       </div>

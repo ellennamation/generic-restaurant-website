@@ -4,8 +4,8 @@ export const site = {
   street: '12 Grain Alley',
   district: 'The Haymarket',
   city: 'Lincoln, NE 68508',
-  phone: '(402) 555-0148',
-  phoneHref: 'tel:+14025550148',
+  /** Placeholder, so it is shown as plain text. Link it with tel: once there is a real number. */
+  phone: '(402)\u00a0XXX-\u2060XXXX', // invisible joiners keep it on one line
   email: 'ciao@granorosso.example',
   opened: 2014,
 };

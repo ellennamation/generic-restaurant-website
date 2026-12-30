@@ -124,7 +124,7 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
       <img src={src('room', 1100, 800)} width="1100" height="800" alt={photos.room.alt} loading="lazy" />
       <div>
         <h2>Come for dinner</h2>
-        <p>{site.street}, {site.district}<br />{site.city}<br /><a href={site.phoneHref}>{site.phone}</a></p>
+        <p>{site.street}, {site.district}<br />{site.city}<br />{site.phone}</p>
         <dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl>
         <div class="acts"><a class="btn" href={url('reservations/')}>Reserve a table</a><a href={url('contact/')}>Directions and parking</a></div>
       </div>

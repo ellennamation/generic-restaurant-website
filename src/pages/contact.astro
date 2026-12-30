@@ -9,7 +9,7 @@ import { site, hoursTable, url } from '../data/site';
   <div class="band">
     <div class="wrap cols">
       <div class="info">
-        <section><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p></section>
+        <section><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p>{site.phone}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p></section>
         <section><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl><p class="note">Closed Christmas Eve, Christmas Day and New Year’s Day.</p></section>
         <section><h2>Getting here</h2><p>Look for metered street parking or a city garage in the Haymarket. On Husker game days, allow extra time.</p><p>The entrance, dining room and restrooms are step-free. More answers are in the <a href={url('faq/')}>FAQ</a>.</p><Social /></section>
       </div>
