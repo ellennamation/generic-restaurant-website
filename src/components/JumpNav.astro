@@ -1,0 +1,23 @@
+---
+/** Sticky links to sections of a long page. Items are [label, section id]. */
+const { label, items } = Astro.props as { label: string; items: string[][] };
+---
+<nav class="jump leaf" aria-label={label}><div class="wrap">{items.map(([text, id]) => <a href={`#${id}`}>{text}</a>)}</div></nav>
+<script>
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.jump a')].map((a) => [a.hash.slice(1), a]));
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    const a = links.get(e.target.id)!;
+    a.setAttribute('aria-current', 'true');
+    a.parentElement!.scrollTo({ left: a.offsetLeft - 40 });
+  }), { rootMargin: '-25% 0px -70%' });
+  links.forEach((_, id) => seen.observe(document.getElementById(id)!));
+</script>
+<style>
+  .jump { position: sticky; top: 72px; z-index: 5; padding-inline: max(5vw, 20px); }
+  .jump .wrap { position: relative; display: flex; gap: 8px 34px; overflow-x: auto; scrollbar-width: none; }
+  .jump a { flex: none; padding: 15px 0 12px; text-decoration: none; font-weight: 650; border-bottom: 4px solid transparent; }
+  .jump a:hover, .jump a[aria-current] { border-color: var(--red); }
+  .jump a:focus-visible { outline-offset: -3px; }
+</style>

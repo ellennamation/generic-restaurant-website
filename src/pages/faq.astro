@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, url } from '../data/site';
+const link = (path: string, text: string) => `<a href="${url(path)}">${text}</a>`;
+/** Answers are HTML written here, never user input. */
+const groups: [string, [string, string][]][] = [
+  ['Booking', [
+    ['Do I need a reservation?', `It helps, most of all on Friday and Saturday. We keep the bar and a few tables for walk-ins every night. ${link('reservations/', 'Book online')} up to 60 days ahead.`],
+    ['Can you seat a large group?', `Online booking covers up to eight guests. For more, call us on ${site.phone} and we will see what we can do.`],
+    ['What if I’m running late?', 'We hold tables for 15 minutes. Call if you need longer and we will do our best.'],
+    ['When are you closed?', 'Every Monday, and on Christmas Eve, Christmas Day and New Year’s Day.'],
+  ]],
+  ['Food and allergies', [
+    ['Can you cook gluten-free?', `Yes. Most pasta and pizza can be made gluten-free on request. We use separate water and pans, but there is wheat flour in the air of our kitchen, so please talk to us first if you have celiac disease. ${link('menu/', 'Filter the menu')} to see what fits.`],
+    ['Do you have vegetarian and vegan dishes?', 'Plenty of vegetarian ones in every part of the menu. Vegan dishes are fewer, so ask your server what the kitchen can adapt that day.'],
+    ['Is there anything for children?', 'Buttered noodles and small plates of pomodoro are always available, even though they are not printed. We have high chairs too.'],
+    ['When is happy hour?', `Tuesday to Friday, 4:30 to 6 pm, at the bar. ${link('menu/#happy-hour', 'See the happy hour menu')}.`],
+  ]],
+  ['Pickup, catering and gifts', [
+    ['Do you deliver?', `Only for catering orders, within Lincoln. For anything smaller, ${link('order/', 'order for pickup')}.`],
+    ['How much notice do you need for catering?', `Three days, and longer for graduation season in May. ${link('catering/', 'Request a quote')}.`],
+    ['Do gift cards expire?', `No, and they have no fees. ${link('gift-cards/', 'Send one by email')}.`],
+  ]],
+  ['Getting here', [
+    ['Where do I park?', 'Look for metered street parking or a city garage in the Haymarket. Give yourself extra time on Husker game days.'],
+    ['Is the restaurant accessible?', 'The entrance, dining room and restrooms are step-free. Add a note to your booking if you would like a particular table.'],
+  ]],
+];
+---
+<Base title="FAQ" description="Answers about booking, allergies, happy hour, pickup, catering, gift cards and parking at Grano Rosso." tone="leaf" current="faq/">
+  <PageHead tone="leaf" title="Good questions" intro="The ones we hear most, answered." />
+  <div class="band">
+    <div class="wrap">
+      {groups.map(([title, items]) => (
+        <section>
+          <h2>{title}</h2>
+          <div>{items.map(([q, a]) => <details><summary>{q}</summary><p set:html={a} /></details>)}</div>
+        </section>
+      ))}
+      <p class="more">Still wondering? <a href={url('contact/')}>Send us a note</a>.</p>
+    </div>
+  </div>
+</Base>
+<style>
+  section { display: grid; grid-template-columns: 1fr 2fr; gap: 20px clamp(32px, 6vw, 90px); margin-bottom: clamp(48px, 6vw, 80px); }
+  h2 { font-size: clamp(32px, 3.4vw, 44px); color: var(--red); }
+  details { border-bottom: 2px solid var(--green); }
+  details:first-child { border-top: 2px solid var(--green); }
+  summary { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; font: 400 24px/1.25 var(--display); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 13px; height: 13px; margin: 5px 6px 0 0; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform .2s; }
+  [open] summary::after { transform: translateY(6px) rotate(225deg); }
+  details p { padding: 0 40px 22px 0; max-width: 62ch; }
+  .more { font: 400 26px/1.3 var(--display); }
+  @media (max-width: 760px) { section { grid-template-columns: 1fr; } }
+</style>

@@ -107,6 +107,15 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
     </div>
   </section>
 
+  <section class="ways" aria-label="More from Grano Rosso">
+    {[
+      ['Happy hour', 'Smaller prices at the bar, Tuesday to Friday, 4:30 to 6 pm.', 'See what’s on', 'menu/#happy-hour'],
+      ['Pickup', 'Pasta, pizza and dessert, boxed and ready at the time you pick.', 'Order for pickup', 'order/'],
+      ['Catering', 'Half and full pans of the dishes people ask for, for 10 to 150.', 'Plan an order', 'catering/'],
+      ['Gift cards', 'Dinner for someone who deserves a good plate of pasta.', 'Give a gift card', 'gift-cards/'],
+    ].map(([title, text, cta, path]) => <div><h2>{title}</h2><p>{text}</p><a class="btn" href={url(path)}>{cta}</a></div>)}
+  </section>
+
   <section class="band green visit">
     <div class="wrap">
       <img src={src('room', 1100, 800)} width="1100" height="800" alt={photos.room.alt} loading="lazy" />
@@ -154,7 +163,6 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
   .copy { position: relative; z-index: 1; }
   h1 { font-size: clamp(44px, 6.2vw, 88px); }
   .copy p { font-size: clamp(18px, 1.6vw, 21px); max-width: 34ch; margin: 24px 0 32px; }
-  .acts { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
   .art { position: relative; aspect-ratio: 1; }
   .art :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .art img { position: absolute; inset: 11%; width: 78%; height: 78%; border-radius: 50%; }
@@ -201,6 +209,16 @@ const gallery: { photo: PhotoKey; caption: string; shape: string }[] = [
   .score p:not(.big) { margin-top: 12px; }
   .rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(330px, 82%); gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 18px; margin-right: calc(-1 * max(5vw, 20px)); scrollbar-color: var(--green) transparent; }
   .rail > :global(*) { scroll-snap-align: start; }
+
+  .ways { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .ways div { padding: clamp(40px, 5vw, 76px) clamp(20px, 2.6vw, 40px); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ways h2 { font-size: clamp(32px, 3vw, 44px); }
+  .ways .btn { margin-top: auto; padding: 0 22px; }
+  .ways div:nth-child(odd) { background: var(--red); color: var(--white); }
+  .ways div:nth-child(odd) .btn { background: var(--milk); color: var(--green-deep); }
+  .ways div:nth-child(odd) .btn:hover { background: var(--leaf); }
+  @media (max-width: 1000px) { .ways { grid-template-columns: 1fr 1fr; } .ways div:nth-child(3) { background: none; color: inherit; } .ways div:nth-child(3) .btn { background: var(--red); color: var(--white); } .ways div:nth-child(4) { background: var(--red); color: var(--white); } .ways div:nth-child(4) .btn { background: var(--milk); color: var(--green-deep); } }
+  @media (max-width: 560px) { .ways { grid-template-columns: 1fr; } .ways div:nth-child(3) { background: var(--red); color: var(--white); } .ways div:nth-child(3) .btn { background: var(--milk); color: var(--green-deep); } .ways div:nth-child(4) { background: none; color: inherit; } .ways div:nth-child(4) .btn { background: var(--red); color: var(--white); } }
 
   .visit img { width: 100%; height: auto; border-radius: 50% 0 0 0; }
   .visit p { margin: 20px 0; }

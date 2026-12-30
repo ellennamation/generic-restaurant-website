@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { photos, src } from '../data/photos';
+const jobs = [
+  ['Line cook', 'Full time, evenings', '$19 to $23 an hour, plus a share of tips', 'Run the pasta or pizza station during service. A year in a busy kitchen helps. Curiosity helps more.'],
+  ['Server', 'Part time, three to four nights', 'Hourly wage plus tips', 'Know the menu, read the table, and be kind when it gets loud. We will teach you the wine.'],
+  ['Pasta maker', 'Part time, weekday afternoons', '$18 to $21 an hour', 'Roll, cut and shape with Mai from noon to five. No experience needed, only patient hands.'],
+];
+---
+<Base title="Jobs" description="Open jobs in the kitchen and dining room at Grano Rosso in Lincoln, Nebraska, with a short application form." tone="green" current="jobs/">
+  <PageHead tone="green" title="Work with us" intro="Small team, two days off in a row, and a proper meal together at four." />
+  <section class="band">
+    <div class="wrap">
+      <h2>Open now</h2>
+      <ul>{jobs.map(([title, time, pay, text]) => (
+        <li><div><h3>{title}</h3><p>{time}</p></div><div><p>{text}</p><p><b>{pay}</b></p></div><a class="btn" href="#apply" data-job={title} aria-label={`Apply for ${title}`}>Apply</a></li>
+      ))}</ul>
+    </div>
+  </section>
+  <section class="band leaf" id="apply">
+    <div class="wrap cols">
+      <img src={src('dough', 900, 1050)} width="900" height="1050" alt={photos.dough.alt} loading="lazy" />
+      <div>
+        <form id="job" class="form" novalidate>
+          <h2>Say hello</h2>
+          <label>Job<select id="role" name="role">{jobs.map(([t]) => <option>{t}</option>)}<option>Something else</option></select></label>
+          <div class="pair">
+            <label>Name<input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><span class="error" id="name-error"></span></label>
+            <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error" /><span class="error" id="phone-error"></span></label>
+          </div>
+          <label>Email<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" /><span class="error" id="email-error"></span></label>
+          <label>A few lines about you<textarea id="about" name="about" rows="5" required data-error="Tell us a little about yourself." aria-describedby="about-error"></textarea><span class="error" id="about-error"></span></label>
+          <div><button class="btn">Send application</button></div>
+          <p>This is a demo with made-up jobs. Nothing you type is sent or saved.</p>
+        </form>
+        <div id="applied" class="done green" tabindex="-1" hidden><h2>Thank you</h2><p>On a live site, we would call within a week. This is a demo, so nothing was sent.</p></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { demoForm } from '../scripts/forms';
+  const role = document.getElementById('role') as HTMLSelectElement;
+  document.querySelectorAll<HTMLElement>('[data-job]').forEach((a) => a.addEventListener('click', () => { role.value = a.dataset.job!; }));
+  demoForm('job', 'applied');
+</script>
+<style>
+  ul { list-style: none; padding: 0; margin-top: 36px; }
+  li { display: grid; grid-template-columns: 1fr 1.7fr auto; gap: 16px clamp(24px, 4vw, 60px); align-items: center; padding: 28px 0; border-top: 2px solid var(--green); }
+  h3 { font-size: 30px; color: var(--red); }
+  li b { display: block; margin-top: 8px; font-weight: 650; }
+  .cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(36px, 7vw, 100px); align-items: center; }
+  .cols img { width: 100%; height: auto; border-radius: 999px 999px 0 0; }
+  @media (max-width: 860px) { li { grid-template-columns: 1fr; justify-items: start; } .cols { grid-template-columns: 1fr; } .cols img { display: none; } }
+</style>

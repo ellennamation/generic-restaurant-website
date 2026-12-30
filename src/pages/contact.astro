@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Social from '../components/Social.astro';
 import { site, hoursTable, url } from '../data/site';
 ---
 <Base title="Contact" description="Address, hours, parking and a contact form for Grano Rosso in Lincoln's Haymarket." tone="red" current="contact/">
@@ -10,21 +11,21 @@ import { site, hoursTable, url } from '../data/site';
       <div class="info">
         <section><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p></section>
         <section><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl><p class="note">Closed Christmas Eve, Christmas Day and New Year’s Day.</p></section>
-        <section><h2>Getting here</h2><p>Look for metered street parking or a city garage in the Haymarket. On Husker game days, allow extra time.</p><p>The entrance, dining room and restrooms are step-free.</p></section>
+        <section><h2>Getting here</h2><p>Look for metered street parking or a city garage in the Haymarket. On Husker game days, allow extra time.</p><p>The entrance, dining room and restrooms are step-free. More answers are in the <a href={url('faq/')}>FAQ</a>.</p><Social /></section>
       </div>
       <div>
-        <form id="contact" novalidate>
+        <form id="contact" class="form" novalidate>
           <h2>Send a note</h2>
           <div class="pair">
             <label>Name<input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><span class="error" id="name-error"></span></label>
             <label>Email<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" /><span class="error" id="email-error"></span></label>
           </div>
           <label>About<select id="topic" name="topic"><option>A question</option><option>Feedback on a visit</option><option>Allergies and access</option><option>Something I left behind</option></select></label>
-          <label>Message<textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea><span class="error" id="message-error"></span></label>
+          <label>Message<textarea id="message" name="message" rows="6" required data-error="Write a message." aria-describedby="message-error"></textarea><span class="error" id="message-error"></span></label>
           <div><button class="btn">Send message</button></div>
           <p class="note">This is a demo. Nothing you type is sent or saved. To book, use the <a href={url('reservations/')}>reservations page</a>.</p>
         </form>
-        <div id="sent" class="leaf" tabindex="-1" hidden><h2>Thank you</h2><p>On a live site, we would reply within a day. This is a demo, so your message was not sent.</p></div>
+        <div id="sent" class="done leaf" tabindex="-1" hidden><h2>Thank you</h2><p>On a live site, we would reply within a day. This is a demo, so your message was not sent.</p></div>
       </div>
     </div>
   </div>
@@ -34,22 +35,14 @@ import { site, hoursTable, url } from '../data/site';
   </figure>
 </Base>
 <script>
-  import { validate } from '../scripts/forms';
-  const form = document.getElementById('contact') as HTMLFormElement, sent = document.getElementById('sent')!;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!validate(form)) return;
-    form.hidden = true; sent.hidden = false; sent.focus();
-  });
+  import { demoForm } from '../scripts/forms';
+  demoForm('contact', 'sent');
 </script>
 <style>
   .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(40px, 7vw, 110px); align-items: start; }
   .info { display: grid; gap: 42px; }
   .info h2 { font-size: 34px; color: var(--red); margin-bottom: 12px; }
   .info p + p, .info .note { margin-top: 12px; }
-  form { display: grid; gap: 22px; }
-  form h2, #sent h2 { font-size: 42px; }
-  #sent { padding: 48px; border-radius: 0 120px 0 0; outline: 0; } #sent p { margin-top: 14px; }
   iframe { display: block; width: 100%; height: 440px; border: 0; }
   figure { margin: 0; }
   figcaption { padding: 16px max(5vw, 20px); } figcaption span { display: block; }

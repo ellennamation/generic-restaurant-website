@@ -35,9 +35,26 @@ export const hoursTable = [
 
 export const nav = [
   ['Menu', 'menu/'],
+  ['Order', 'order/'],
+  ['Catering', 'catering/'],
+  ['Gift cards', 'gift-cards/'],
   ['About', 'about/'],
   ['Reviews', 'reviews/'],
   ['Contact', 'contact/'],
+];
+
+export const footerNav = [
+  ...nav,
+  ['Reservations', 'reservations/'],
+  ['Happy hour', 'menu/#happy-hour'],
+  ['FAQ', 'faq/'],
+  ['Jobs', 'jobs/'],
+];
+
+/** The restaurant is fictional, so these open each network's home page. Swap in real profiles. */
+export const social = [
+  ['Instagram', 'https://www.instagram.com/'],
+  ['Facebook', 'https://www.facebook.com/'],
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');

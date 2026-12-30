@@ -19,6 +19,7 @@ export const photos = {
   grain: { id: '1574323347407-f5e1ad6d020b', alt: 'Wheat grain, close up' },
   steak: { id: '1529692236671-f1f6cf9683ba', alt: 'Sliced rare beef on a board' },
   table: { id: '1481931098730-318b6f776db0', alt: 'Three plates of spaghetti with herbs and a glass of red wine' },
+  spritz: { id: '1470337458703-46ad1756a187', alt: 'A cocktail being strained into a glass at the bar', x: 0.57 },
   fork: { id: '1556761223-4c4282c73f77', alt: 'Spaghetti twirled around a fork' },
 } satisfies Record<string, Photo>;
 

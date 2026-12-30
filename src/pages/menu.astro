@@ -1,15 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import JumpNav from '../components/JumpNav.astro';
 import { menu, tagNames } from '../data/menu';
 import { photos, src, type PhotoKey } from '../data/photos';
 import { url } from '../data/site';
 ---
 <Base title="Menu" description="Antipasti, handmade pasta, pizza, larger plates, desserts and drinks at Grano Rosso in Lincoln, Nebraska." tone="red" current="menu/">
   <PageHead tone="red" title="Menu" intro="Short on purpose. We change a dish or two each month, as the farms do." />
-  <nav class="jump leaf" aria-label="Menu sections"><div class="wrap">{menu.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}</div></nav>
+  <JumpNav label="Menu sections" items={menu.map((s) => [s.title, s.id])} />
   <div class="band">
     <div class="wrap">
+      <fieldset id="diet">
+        <legend>Show dishes that are</legend>
+        <div class="chips">{[['veg', 'Vegetarian'], ['vegan', 'Vegan'], ['gf', 'Gluten-free'], ['nonut', 'Made without nuts']].map(([v, l]) => <label><input type="checkbox" value={v} /><span>{l}</span></label>)}<button type="button" id="clear" hidden>Clear</button></div>
+        <p class="note"><span id="diet-count" aria-live="polite"></span> Gluten-free includes dishes we can adapt, so ask when you order. Drinks are always shown.</p>
+      </fieldset>
       <p class="key">{Object.entries(tagNames).map(([k, v]) => <span><b>{k}</b> {v}</span>)}</p>
       {menu.map((s) => (
         <section id={s.id}>
@@ -19,36 +25,53 @@ import { url } from '../data/site';
           </div>
           <ul>
             {s.dishes.map((d) => (
-              <li>
+              <li data-tags={d.tags?.join(' ') ?? ''} data-drink={d.drink ? '' : undefined}>
                 <h3>{d.name}</h3><span class="price">${d.price}</span>
                 <p>{d.desc}{d.raw && '*'}{d.tags?.map((t) => <abbr title={tagNames[t]}>{t}</abbr>)}</p>
               </li>
             ))}
+            <li class="none" hidden>Nothing in this section matches.</li>
           </ul>
         </section>
       ))}
       <p class="note">* Served raw or cooked to order. Eating raw or undercooked meat, seafood or eggs may increase your risk of foodborne illness. Tell your server about any allergy before you order. Our kitchen uses wheat, nuts, dairy, eggs and shellfish.</p>
     </div>
   </div>
-  <section class="band green end"><div class="wrap"><h2>Found something you like?</h2><a class="btn" href={url('reservations/')}>Reserve a table</a></div></section>
+  <section class="band green end"><div class="wrap"><h2>Found something you like?</h2><div class="acts"><a class="btn" href={url('reservations/')}>Reserve a table</a><a href={url('order/')}>Order for pickup</a></div></div></section>
 </Base>
 <script>
-  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.jump a')].map((a) => [a.hash.slice(1), a]));
-  const seen = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    links.forEach((a) => a.removeAttribute('aria-current'));
-    const a = links.get(e.target.id)!;
-    a.setAttribute('aria-current', 'true');
-    a.parentElement!.scrollTo({ left: a.offsetLeft - 40 });
-  }), { rootMargin: '-25% 0px -70%' });
-  document.querySelectorAll('section[id]').forEach((s) => seen.observe(s));
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('#diet input')];
+  const dishes = [...document.querySelectorAll<HTMLElement>('li[data-tags]')];
+  const count = document.getElementById('diet-count')!, clear = document.getElementById('clear')!;
+  const tests: Record<string, (t: string[]) => boolean> = {
+    veg: (t) => t.includes('V') || t.includes('VG'),
+    vegan: (t) => t.includes('VG'),
+    gf: (t) => t.includes('GF') || t.includes('GFA'),
+    nonut: (t) => !t.includes('N'),
+  };
+  const update = () => {
+    const on = boxes.filter((b) => b.checked).map((b) => tests[b.value]);
+    let shown = 0, food = 0;
+    for (const d of dishes) {
+      const drink = 'drink' in d.dataset;
+      d.hidden = !drink && !on.every((test) => test(d.dataset.tags!.split(' ')));
+      if (!drink && !d.closest('#happy-hour')) { food++; if (!d.hidden) shown++; }
+    }
+    document.querySelectorAll('main section[id]').forEach((s) => {
+      s.querySelector<HTMLElement>('.none')!.hidden = !!s.querySelector('li[data-tags]:not([hidden])');
+    });
+    clear.hidden = !on.length;
+    count.textContent = on.length ? `Showing ${shown} of ${food} dishes on the main menu.` : '';
+  };
+  boxes.forEach((b) => b.addEventListener('change', update));
+  clear.addEventListener('click', () => { boxes.forEach((b) => (b.checked = false)); update(); boxes[0].focus(); });
+  update();
 </script>
 <style>
-  .jump { position: sticky; top: 72px; z-index: 5; padding-inline: max(5vw, 20px); }
-  .jump .wrap { position: relative; display: flex; gap: 8px 34px; overflow-x: auto; scrollbar-width: none; }
-  .jump a { flex: none; padding: 15px 0 12px; text-decoration: none; font-weight: 650; border-bottom: 4px solid transparent; }
-  .jump a:hover, .jump a[aria-current] { border-color: var(--red); }
-  .jump a:focus-visible { outline-offset: -3px; }
+  #diet { margin-bottom: 26px; }
+  #diet .note { margin-top: 12px; }
+  #clear { min-height: 48px; padding: 0 12px; background: none; border: 0; font: 600 17px var(--body); color: inherit; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+  .none { color: var(--soft); }
   .key { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 16px; }
   section[id] { display: grid; grid-template-columns: 300px 1fr; gap: clamp(32px, 7vw, 110px); padding-block: clamp(44px, 6vw, 84px); }
   section[id] + section[id] { border-top: 2px solid var(--green); }

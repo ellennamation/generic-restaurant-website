@@ -14,7 +14,7 @@ import { site, maxParty } from '../data/site';
             <label>Guests<select id="party" name="party">{Array.from({ length: maxParty }, (_, i) => <option value={i + 1} selected={i === 1}>{i + 1} {i ? 'guests' : 'guest'}</option>)}</select></label>
             <label>Date<input type="date" id="date" name="date" required /></label>
           </div>
-          <fieldset aria-describedby="time-error"><legend>Time</legend><div id="times"></div><p id="times-note" class="note" aria-live="polite"></p><p class="error" id="time-error"></p></fieldset>
+          <fieldset aria-describedby="time-error"><legend>Time</legend><div id="times" class="chips"></div><p id="times-note" class="note" aria-live="polite"></p><p class="error" id="time-error"></p></fieldset>
           <fieldset><legend>Where would you like to sit?</legend>
             <div class="chips">{['No preference', 'Dining room', 'Bar', 'Patio, weather permitting'].map((s, i) => <label><input type="radio" name="seat" value={s} checked={!i} /><span>{s}</span></label>)}</div>
           </fieldset>
@@ -119,15 +119,7 @@ import { site, maxParty } from '../data/site';
   .booked form, .booked .ticket { display: none; }
   form section { display: grid; gap: 24px; margin-bottom: 52px; }
   form h2 { font-size: 42px; color: var(--red); }
-  fieldset { border: 0; padding: 0; }
-  #times, .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   #times-note { margin-top: 10px; }
-  :is(#times, .chips) :global(label) { position: relative; cursor: pointer; }
-  :is(#times, .chips) :global(input) { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
-  :is(#times, .chips) :global(span) { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1.5px solid var(--green); border-radius: 99px; background: var(--white); font-weight: 600; }
-  :is(#times, .chips) :global(input:hover:not(:disabled) + span) { background: var(--leaf); }
-  :is(#times, .chips) :global(input:checked + span) { background: var(--green) !important; color: var(--milk); }
-  :is(#times, .chips) :global(input:focus-visible + span) { outline: 3px solid var(--red); outline-offset: 2px; }
   #times :global(input:disabled) { cursor: not-allowed; }
   #times :global(input:disabled + span) { background: none; border-color: #a9b5aa; color: #5f7065; text-decoration: line-through; font-weight: 450; }
   form > .note { margin-top: 14px; }

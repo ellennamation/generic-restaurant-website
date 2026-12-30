@@ -1,0 +1,172 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import JumpNav from '../components/JumpNav.astro';
+import { takeout } from '../data/menu';
+import { site } from '../data/site';
+---
+<Base title="Order for pickup" description="Order handmade pasta, pizza and dessert for pickup from Grano Rosso in Lincoln's Haymarket." tone="green" current="order/">
+  <PageHead tone="green" title="Order for pickup" intro="Choose your dishes and a time. We’ll have it boxed at the bar. Pay when you collect." />
+  <JumpNav label="Order sections" items={takeout.map((s) => [s.title, s.id])} />
+  <div class="band">
+    <div class="wrap" id="shop">
+      <div>
+        {takeout.map((s) => (
+          <section id={s.id}>
+            <h2>{s.title}</h2>
+            <ul>{s.dishes.map((d) => (
+              <li>
+                <div><h3>{d.name}</h3><p>{d.desc}{d.raw && '*'}{d.tags && <b>{d.tags.join(' ')}</b>}</p></div>
+                <span class="price">${d.price}</span>
+                <button type="button" class="add" data-name={d.name} data-price={d.price} aria-label={`Add ${d.name}`}>Add</button>
+              </li>
+            ))}</ul>
+          </section>
+        ))}
+        <p class="note">V vegetarian, VG vegan, GF gluten-free, GFA gluten-free on request, N contains nuts. * May contain raw or undercooked ingredients, which can increase your risk of foodborne illness. Add allergies to the order notes, or call {site.phone}.</p>
+      </div>
+      <form id="cart" class="red" novalidate>
+        <h2>Your order</h2>
+        <p id="empty">Nothing here yet. Add a dish to begin.</p>
+        <ul id="lines"></ul>
+        <p id="total"><span>Subtotal</span><span id="sum"></span></p>
+        <p class="small">Tax is added at pickup.</p>
+        <div class="pair">
+          <label>Day<select id="day" name="day"></select></label>
+          <label>Time<select id="pickup" name="pickup"></select></label>
+        </div>
+        <label>Name<input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><span class="error" id="name-error"></span></label>
+        <label>Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error" /><span class="error" id="phone-error"></span></label>
+        <label>Notes, optional<textarea id="notes" name="notes" rows="2" maxlength="300"></textarea></label>
+        <p class="error" id="cart-error" role="alert"></p>
+        <button class="btn">Place order</button>
+        <p class="small">This is a demo. No order or payment is sent.</p>
+      </form>
+      <div id="placed" class="done leaf" tabindex="-1" hidden>
+        <h2></h2><p id="p-when"></p><ul id="p-lines"></ul>
+        <p>This is a demo, so the kitchen has not been told.</p>
+        <button type="button" class="btn" id="again">Start a new order</button>
+      </div>
+    </div>
+  </div>
+  <a id="bar" class="btn" href="#cart" hidden></a>
+  <p id="said" class="sr" aria-live="polite"></p>
+</Base>
+<script>
+  import { addDays, clock, iso, longDate, pickupTimes } from '../scripts/dates';
+  import { validate } from '../scripts/forms';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const KEY = 'grano-rosso-cart', MAX = 20;
+  const form = $<HTMLFormElement>('cart'), day = $<HTMLSelectElement>('day'), time = $<HTMLSelectElement>('pickup');
+  const prices = new Map([...document.querySelectorAll<HTMLButtonElement>('.add')].map((b) => [b.dataset.name!, Number(b.dataset.price)]));
+
+  let cart = new Map<string, number>();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? '[]') as [string, number][];
+    cart = new Map(saved.filter(([n, q]) => prices.has(n) && Number.isInteger(q) && q > 0 && q <= MAX));
+  } catch { /* storage is blocked or holds something else: start empty */ }
+
+  const sum = () => [...cart].reduce((t, [n, q]) => t + prices.get(n)! * q, 0);
+  const button = (text: string, label: string, act: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.addEventListener('click', act);
+    return b;
+  };
+  const change = (name: string, by: number) => {
+    const q = Math.min(MAX, (cart.get(name) ?? 0) + by);
+    if (q > 0) cart.set(name, q); else cart.delete(name);
+    draw();
+    $('said').textContent = q > 0 ? `${q} ${name} in your order.` : `${name} removed.`;
+    const row = [...$('lines').children].find((li) => (li as HTMLElement).dataset.name === name);
+    return row;
+  };
+  function draw() {
+    try { sessionStorage.setItem(KEY, JSON.stringify([...cart])); } catch { /* the cart still works for this page */ }
+    $('lines').replaceChildren(...[...cart].map(([name, q]) => {
+      const li = document.createElement('li'), title = document.createElement('span'), step = document.createElement('span'), cost = document.createElement('span');
+      li.dataset.name = name; title.textContent = name; step.className = 'step';
+      const n = document.createElement('span'); n.textContent = String(q);
+      const move = (by: number, i: number) => () => {
+        const row = change(name, by);
+        (row?.querySelectorAll('button')[i] ?? $('lines').querySelector('button') ?? form.querySelector<HTMLElement>('select'))?.focus();
+      };
+      step.append(button('−', `One less ${name}`, move(-1, 0)), n, button('+', `One more ${name}`, move(1, 1)));
+      cost.textContent = `$${prices.get(name)! * q}`;
+      li.append(title, step, cost);
+      return li;
+    }));
+    const count = [...cart.values()].reduce((a, b) => a + b, 0);
+    $('empty').hidden = count > 0; $('total').hidden = !count; $('bar').hidden = !count;
+    $('sum').textContent = `$${sum()}`;
+    $('bar').textContent = `View order: ${count} ${count === 1 ? 'item' : 'items'}, $${sum()}`;
+    if (count) $('cart-error').textContent = '';
+  }
+  document.querySelectorAll<HTMLButtonElement>('.add').forEach((b) => b.addEventListener('click', () => {
+    change(b.dataset.name!, 1);
+    b.textContent = 'Added'; setTimeout(() => (b.textContent = 'Add'), 1200);
+  }));
+
+  const today = iso(new Date());
+  const days = Array.from({ length: 14 }, (_, i) => iso(addDays(new Date(), i))).filter((d) => pickupTimes(d).length).slice(0, 6);
+  day.append(...days.map((d) => new Option(d === today ? 'Today' : longDate(d), d)));
+  const drawTimes = () => time.replaceChildren(...pickupTimes(day.value).map((m) => new Option(clock(m), String(m))));
+  day.addEventListener('change', drawTimes);
+  drawTimes(); draw();
+  // On phones, the shortcut to the cart steps aside once the cart is on screen.
+  new IntersectionObserver(([e]) => $('bar').classList.toggle('away', e.isIntersecting)).observe(form);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!cart.size) { $('cart-error').textContent = 'Add at least one dish first.'; return; }
+    // The page may have been open a while, so make sure the chosen time is still ahead.
+    if (!pickupTimes(day.value).includes(Number(time.value))) {
+      drawTimes(); $('cart-error').textContent = 'That time has passed. Please choose another.'; (time.options.length ? time : day).focus(); return;
+    }
+    if (!validate(form)) return;
+    const done = $('placed');
+    done.querySelector('h2')!.textContent = `Grazie, ${$<HTMLInputElement>('name').value.trim().split(/\s+/)[0]}`;
+    $('p-when').textContent = `Pickup ${day.value === iso(new Date()) ? 'today' : longDate(day.value)} at ${clock(Number(time.value))}. Subtotal $${sum()}, plus tax.`;
+    $('p-lines').replaceChildren(...[...cart].map(([n, q]) => { const li = document.createElement('li'); li.textContent = `${q} × ${n}`; return li; }));
+    cart.clear(); draw(); form.reset(); drawTimes();
+    $('shop').classList.add('placed'); done.hidden = false;
+    done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+  });
+  $('again').addEventListener('click', () => { $('placed').hidden = true; $('shop').classList.remove('placed'); $('shop').scrollIntoView(); });
+</script>
+<style>
+  #shop { display: grid; grid-template-columns: 1fr 390px; gap: clamp(32px, 5vw, 76px); align-items: start; }
+  #shop.placed { grid-template-columns: 1fr; }
+  .placed > :not(#placed) { display: none; }
+  section { margin-bottom: 60px; }
+  h2 { font-size: 42px; color: var(--red); }
+  #cart h2, #placed h2 { color: inherit; }
+  ul { list-style: none; padding: 0; }
+  section li { display: grid; grid-template-columns: 1fr auto 84px; gap: 6px 20px; align-items: center; padding: 18px 0; border-bottom: 1.5px solid #cbd6c3; }
+  h3 { font-size: 23px; }
+  li p { color: var(--soft); font-size: 16px; }
+  li b { margin-left: 8px; font-size: 14px; color: var(--green); }
+  .price { font: 400 22px/1 var(--display); color: var(--red); }
+  .add { min-height: 44px; border: 1.5px solid var(--green); border-radius: 99px; background: none; color: var(--green); font: 650 16px var(--body); cursor: pointer; }
+  .add:hover { background: var(--green); color: var(--milk); }
+  #cart { position: sticky; top: 146px; max-height: calc(100vh - 162px); overflow-y: auto; padding: 32px 28px; border-radius: 0 90px 0 0; display: grid; gap: 14px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .45) transparent; }
+  #cart .error { background: var(--white); padding: 4px 10px; margin-top: 6px; }
+  #cart span.error:not(:empty) { display: block; }
+  #lines :global(li) { display: grid; grid-template-columns: 1fr auto 48px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1.5px solid rgb(255 255 255 / .4); }
+  #lines :global(li > :last-child) { text-align: right; }
+  #lines :global(.step) { display: flex; align-items: center; gap: 4px; }
+  #lines :global(.step span) { min-width: 22px; text-align: center; }
+  #lines :global(button) { width: 44px; height: 44px; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: inherit; font: 600 20px/1 var(--body); cursor: pointer; }
+  #lines :global(button:hover) { background: var(--red-deep); }
+  #total { display: flex; justify-content: space-between; font: 400 27px/1.2 var(--display); border-top: 1.5px solid #fff; padding-top: 14px; }
+  .small { font-size: 15px; }
+  #placed ul { margin-top: 14px; } #placed .btn { margin-top: 24px; }
+  #bar { display: none; position: fixed; z-index: 6; left: 16px; right: 16px; bottom: 16px; box-shadow: 0 6px 22px rgb(11 42 29 / .35); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 960px) {
+    #shop { grid-template-columns: 1fr; }
+    #cart { position: static; max-height: none; }
+    #bar { display: flex; }
+    #bar.away { display: none; }
+  }
+  @media (max-width: 480px) { section li { grid-template-columns: 1fr auto; } section li > div { grid-column: 1 / -1; } .add { width: 84px; } }
+</style>

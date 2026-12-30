@@ -1,5 +1,5 @@
 /** Tags: V vegetarian, VG vegan, GF gluten-free, GFA gluten-free pasta or crust available, N contains nuts. */
-export type Dish = { name: string; price: string; desc: string; tags?: string[]; raw?: boolean };
+export type Dish = { name: string; price: string; desc: string; tags?: string[]; raw?: boolean; drink?: boolean; togo?: boolean };
 export type Section = { id: string; title: string; note: string; photo?: string; dishes: Dish[] };
 
 export const tagNames: Record<string, string> = {
@@ -43,12 +43,25 @@ export const menu: Section[] = [
     { name: 'Gelato', price: '7', desc: 'Two scoops. Ask what was churned today', tags: ['V', 'GF'] },
   ] },
   { id: 'drinks', title: 'Drinks', note: 'Wine by the glass, cocktails, and things without alcohol.', photo: 'wine', dishes: [
-    { name: 'House red or white', price: '9', desc: 'Montepulciano or Trebbiano, from Abruzzo' },
-    { name: 'Barbera d’Asti', price: '12', desc: 'Bright, dark cherry, good with ragù' },
-    { name: 'Franciacorta brut', price: '15', desc: 'Dry sparkling wine from Lombardy' },
-    { name: 'Negroni', price: '12', desc: 'Gin, Campari, sweet vermouth, orange' },
-    { name: 'Basil spritz', price: '11', desc: 'Prosecco, basil, lemon, soda' },
-    { name: 'Blood orange soda', price: '5', desc: 'House syrup, sparkling water, rosemary' },
-    { name: 'Espresso', price: '4', desc: 'Or a macchiato, for the same price' },
+    { name: 'House red or white', price: '9', drink: true, desc: 'Montepulciano or Trebbiano, from Abruzzo' },
+    { name: 'Barbera d’Asti', price: '12', drink: true, desc: 'Bright, dark cherry, good with ragù' },
+    { name: 'Franciacorta brut', price: '15', drink: true, desc: 'Dry sparkling wine from Lombardy' },
+    { name: 'Negroni', price: '12', drink: true, desc: 'Gin, Campari, sweet vermouth, orange' },
+    { name: 'Basil spritz', price: '11', drink: true, desc: 'Prosecco, basil, lemon, soda' },
+    { name: 'Blood orange soda', price: '5', drink: true, desc: 'House syrup, sparkling water, rosemary', togo: true },
+    { name: 'Espresso', price: '4', drink: true, desc: 'Or a macchiato, for the same price' },
+  ] },
+  { id: 'happy-hour', title: 'Happy hour', note: 'Tuesday to Friday, 4:30 to 6 pm, at the bar.', photo: 'spritz', dishes: [
+    { name: 'Bruschetta', price: '7', desc: 'The full plate, for less', tags: ['VG'] },
+    { name: 'Arancini', price: '8', desc: 'Saffron rice, smoked provolone, tomato sauce', tags: ['V'] },
+    { name: 'Margherita', price: '11', desc: 'Our twelve-inch pizza', tags: ['V', 'GFA'] },
+    { name: 'Polpette', price: '9', desc: 'Three meatballs in Sunday sauce' },
+    { name: 'House red or white', price: '6', desc: 'Montepulciano or Trebbiano', drink: true },
+    { name: 'Basil spritz or Negroni', price: '8', desc: 'Either one, made the usual way', drink: true },
   ] },
 ];
+
+/** What can be ordered for pickup: all food, plus drinks marked `togo`. */
+export const takeout = menu
+  .filter((s) => s.id !== 'happy-hour')
+  .map((s) => ({ ...s, dishes: s.dishes.filter((d) => !d.drink || d.togo) }));

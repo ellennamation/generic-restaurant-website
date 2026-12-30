@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { photos, src } from '../data/photos';
+import { site } from '../data/site';
+/** [name, half pan, full pan] in dollars. */
+const pans: [string, [string, number, number][]][] = [
+  ['Pasta', [['Tagliatelle al ragù', 95, 180], ['Bucatini al pomodoro', 72, 136], ['Baked ravioli, brown butter', 90, 172], ['Cavatelli with sweet corn', 84, 160]]],
+  ['Mains', [['Chicken Milanese', 105, 200], ['Eggplant parmigiana', 92, 176], ['Polpette in Sunday sauce', 88, 168]]],
+  ['Sides', [['Beet and orange salad', 48, 90], ['Red wheat focaccia', 32, 60], ['Roasted potatoes', 40, 76]]],
+  ['Dessert', [['Tiramisu', 62, 118], ['Lemon ricotta kolache', 54, 102]]],
+];
+---
+<Base title="Catering" description="Half and full pans of pasta, mains, sides and dessert for 10 to 150 guests, from Grano Rosso in Lincoln, Nebraska." tone="leaf" current="catering/">
+  <PageHead tone="leaf" title="Catering" intro="We cook for 10 to 150 guests at offices, graduations, weddings and long family tables." />
+  <section class="band">
+    <div class="wrap menu">
+      <div>
+        <h2>By the pan</h2>
+        <p>A half pan serves 8 to 10. A full pan serves 16 to 20. As a rough guide, plan one main or pasta, one side and one dessert per guest.</p>
+        <img src={src('nests', 900, 700)} width="900" height="700" alt={photos.nests.alt} loading="lazy" />
+      </div>
+      <table>
+        {pans.map(([group, rows], i) => (
+          <tbody>
+            <tr><th scope="rowgroup">{group}</th><th scope="col">{i ? <span class="sr">Half pan</span> : 'Half'}</th><th scope="col">{i ? <span class="sr">Full pan</span> : 'Full'}</th></tr>
+            {rows.map(([n, h, f]) => <tr><td>{n}</td><td>${h}</td><td>${f}</td></tr>)}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  </section>
+  <section class="band green">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol>
+        <li><h3>Tell us the plan</h3><p>Send the form with your date, headcount and any allergies. We need three days’ notice.</p></li>
+        <li><h3>Get a quote</h3><p>We reply within a day with a menu and a price. Change anything you like.</p></li>
+        <li><h3>We cook, you serve</h3><p>Pick up in the Haymarket, or have us deliver and set up anywhere in Lincoln.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap ask">
+      <form id="catering" class="form" novalidate>
+        <h2>Request a quote</h2>
+        <div class="pair">
+          <label>Name<input id="name" name="name" autocomplete="name" required aria-describedby="name-error" /><span class="error" id="name-error"></span></label>
+          <label>Email<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" /><span class="error" id="email-error"></span></label>
+          <label>Date<input id="event" name="event" type="date" required data-error="Choose a date at least three days from now." aria-describedby="event-error" /><span class="error" id="event-error"></span></label>
+          <label>Guests<input id="guests" name="guests" type="number" inputmode="numeric" min="10" max="150" step="1" required data-error="Enter a number from 10 to 150." aria-describedby="guests-error" /><span class="error" id="guests-error"></span></label>
+        </div>
+        <fieldset><legend>How should it get there?</legend><div class="chips">{['Pickup', 'Delivery in Lincoln'].map((s, i) => <label><input type="radio" name="how" value={s} checked={!i} /><span>{s}</span></label>)}</div></fieldset>
+        <label>Dishes you like, allergies, anything else, optional<textarea id="details" name="details" rows="5"></textarea></label>
+        <div><button class="btn">Request a quote</button></div>
+        <p class="note">This is a demo. Nothing you type is sent or saved.</p>
+      </form>
+      <div id="asked" class="done leaf" tabindex="-1" hidden><h2>We’d love to cook for you</h2><p id="a-line"></p><p>On a live site, a quote would follow within a day. This is a demo, so nothing was sent.</p></div>
+      <aside><h3>Rather talk it through?</h3><p>Call <a href={site.phoneHref}>{site.phone}</a> after 2 pm, Tuesday to Sunday.</p></aside>
+    </div>
+  </section>
+</Base>
+<script>
+  import { addDays, iso, longDate } from '../scripts/dates';
+  import { demoForm } from '../scripts/forms';
+  const date = document.getElementById('event') as HTMLInputElement, guests = document.getElementById('guests') as HTMLInputElement;
+  date.min = iso(addDays(new Date(), 3));
+  demoForm('catering', 'asked', () => { document.getElementById('a-line')!.textContent = `${guests.value} guests on ${longDate(date.value)}.`; });
+</script>
+<style>
+  .menu { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(36px, 7vw, 110px); align-items: start; }
+  .menu p { margin: 16px 0 32px; max-width: 48ch; }
+  .menu img { border-radius: 0 0 50% 0; width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 30px 0 8px; border-bottom: 2px solid var(--green); font-weight: 650; vertical-align: bottom; }
+  tbody:first-child th { padding-top: 0; }
+  th:first-child { font: 400 28px/1.2 var(--display); color: var(--red); }
+  td { padding: 12px 0; border-bottom: 1.5px solid #cbd6c3; }
+  :is(td, th) + :is(td, th) { text-align: right; width: 76px; }
+  td + td { font: 400 21px/1.3 var(--display); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  ol { list-style: none; padding: 0; margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(24px, 4vw, 56px); }
+  ol li { border-top: 10px solid var(--red); padding-top: 20px; } ol li:nth-child(2) { border-color: var(--leaf); }
+  ol p { margin-top: 8px; }
+  .ask { display: grid; grid-template-columns: 1fr 300px; gap: clamp(32px, 6vw, 90px); align-items: start; }
+  aside p { margin-top: 8px; }
+  @media (max-width: 860px) { .menu, .ask, ol { grid-template-columns: 1fr; } }
+</style>

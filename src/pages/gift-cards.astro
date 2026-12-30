@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Ribbon from '../components/Ribbon.astro';
+import { site } from '../data/site';
+---
+<Base title="Gift cards" description="Send a Grano Rosso gift card by email. Pick a design and amount and add a message." tone="red" current="gift-cards/">
+  <PageHead tone="red" title="Gift cards" intro="Good for dinner, pickup or catering. They never expire." />
+  <div class="band">
+    <div class="wrap cols">
+      <div class="preview">
+        <div id="card" class="green" role="img" aria-label="Gift card preview">
+          <Ribbon viewBox="0 0 700 420" width={96} colors={['var(--a)', 'var(--b)', 'var(--c)', 'var(--b)', 'var(--a)']}
+            paths={['M-500 640C100 600 560 470 560 250A120 120 0 0 0 440 130', 'M452 130L440 130A120 120 0 0 0 320 250C320 420 560 400 1200 330']} />
+          <strong>{site.name}</strong><span id="c-amount">$50</span>
+        </div>
+        <p id="c-to"></p><p id="c-message"></p><p id="c-from"></p>
+      </div>
+      <form id="gift" class="form" novalidate>
+        <h2>Make it yours</h2>
+        <fieldset><legend>Design</legend><div class="chips">{[['green', 'Bottle green'], ['red', 'Tomato'], ['leaf', 'Basil']].map(([v, l], i) => <label><input type="radio" name="design" value={v} checked={!i} /><span>{l}</span></label>)}</div></fieldset>
+        <fieldset><legend>Amount</legend><div class="chips">{['25', '50', '75', '100', 'other'].map((v) => <label><input type="radio" name="amount" value={v} checked={v === '50'} /><span>{v === 'other' ? 'Other' : `$${v}`}</span></label>)}</div></fieldset>
+        <label id="other-row" hidden>Other amount, in dollars<input id="other" name="other" type="number" inputmode="numeric" min="10" max="500" step="1" required data-error="Enter a whole amount from $10 to $500." aria-describedby="other-error" /><span class="error" id="other-error"></span></label>
+        <div class="pair">
+          <label>To<input id="to" name="to" maxlength="40" required data-error="Enter their name." aria-describedby="to-error" /><span class="error" id="to-error"></span></label>
+          <label>Their email<input id="to-email" name="to-email" type="email" required aria-describedby="to-email-error" /><span class="error" id="to-email-error"></span></label>
+        </div>
+        <label>From<input id="from" name="from" autocomplete="name" maxlength="40" required data-error="Enter your name." aria-describedby="from-error" /><span class="error" id="from-error"></span></label>
+        <label>Message, optional<textarea id="message" name="message" rows="3" maxlength="200"></textarea></label>
+        <div><button class="btn" id="buy">Send a $50 gift card</button></div>
+        <p class="note">This is a demo. There is no payment step, and no card is sent. On a live site, a payment provider would take over here.</p>
+      </form>
+      <div id="given" class="done leaf" tabindex="-1" hidden><h2>That’s a good present</h2><p id="g-line"></p><p>This is a demo, so nothing was charged and no card was sent.</p></div>
+    </div>
+  </div>
+</Base>
+<script>
+  import { demoForm } from '../scripts/forms';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('gift');
+  const value = (n: string) => String(new FormData(form).get(n) ?? '').trim();
+  const amount = () => (value('amount') === 'other' ? ($<HTMLInputElement>('other').validity.valid ? value('other') : '') : value('amount'));
+  const draw = () => {
+    $('card').className = value('design');
+    $('other-row').hidden = value('amount') !== 'other';
+    $('c-amount').textContent = amount() ? `$${amount()}` : '$';
+    $('c-to').textContent = value('to') ? `For ${value('to')}` : 'For someone lucky';
+    $('c-message').textContent = value('message') || 'Your message appears here.';
+    $('c-from').textContent = value('from') ? `From ${value('from')}` : 'From you';
+    $('buy').textContent = amount() ? `Send a $${amount()} gift card` : 'Send a gift card';
+  };
+  form.addEventListener('input', draw);
+  draw();
+  demoForm('gift', 'given', () => { $('g-line').textContent = `A $${amount()} gift card for ${value('to')}.`; });
+</script>
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(36px, 7vw, 100px); align-items: start; }
+  .preview { position: sticky; top: 110px; }
+  #card { position: relative; overflow: hidden; aspect-ratio: 1.586; border-radius: 18px; box-shadow: 0 16px 36px rgb(11 42 29 / .25); transition: background .2s; }
+  #card.green { --a: var(--red); --b: var(--milk); --c: var(--leaf); }
+  #card.red { --a: var(--green); --b: var(--milk); --c: var(--leaf); }
+  #card.leaf { --a: var(--red); --b: var(--milk); --c: var(--green); }
+  #card :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #card strong { position: absolute; left: 7%; top: 8%; font: 400 clamp(24px, 2.6vw, 34px)/1 var(--display); }
+  #c-amount { position: absolute; left: 7%; top: 30%; font: 400 clamp(44px, 5.4vw, 72px)/1 var(--display); }
+  .preview p { overflow-wrap: anywhere; }
+  #c-to { font: 400 28px/1.2 var(--display); margin-top: 28px; } #c-message { margin: 8px 0; white-space: pre-line; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .preview { position: static; } }
+</style>

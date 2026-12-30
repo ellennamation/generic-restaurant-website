@@ -35,6 +35,16 @@ export function slotsFor(date: string, party: number, now = new Date()): Slot[] 
   return out;
 }
 
+/** Pickup times every 15 minutes, from half an hour after opening until 15 minutes before close. */
+export function pickupTimes(date: string, now = new Date()): number[] {
+  const open = hours[parse(date).getDay()];
+  if (!open || closedDates.includes(date.slice(5))) return [];
+  const earliest = date === iso(now) ? now.getHours() * 60 + now.getMinutes() + 30 : 0;
+  const out: number[] = [];
+  for (let m = open.open + 30; m <= open.close - 15; m += 15) if (m >= earliest) out.push(m);
+  return out;
+}
+
 export function nextOpenDate(from = new Date()) {
   for (let i = 0; i <= bookingWindowDays; i++) {
     const d = addDays(from, i);

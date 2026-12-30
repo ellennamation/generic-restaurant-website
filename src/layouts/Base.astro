@@ -2,7 +2,8 @@
 import '@fontsource/gloock';
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
-import { site, nav, hoursTable, url } from '../data/site';
+import Social from '../components/Social.astro';
+import { site, nav, footerNav, hoursTable, url } from '../data/site';
 interface Props { title?: string; description: string; tone?: 'green' | 'red' | 'leaf'; current?: string }
 const { title, description, tone = 'green', current } = Astro.props;
 const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaurant in Lincoln, Nebraska`;
@@ -33,15 +34,27 @@ const full = title ? `${title} | ${site.name}` : `${site.name}, Italian restaura
     <main id="main"><slot /></main>
     <div class="stripes" aria-hidden="true"></div>
     <footer class="band green">
+      <div class="wrap news">
+        <div><h2>News from the pasta table</h2><p>New dishes and what is in season, once a month.</p></div>
+        <form id="news" novalidate>
+          <label>Email<input id="news-email" name="email" type="email" autocomplete="email" required aria-describedby="news-email-error" /></label>
+          <button class="btn">Sign up</button>
+          <p class="error" id="news-email-error"></p>
+          <p class="fineprint">This is a demo. Your address is not sent or saved.</p>
+        </form>
+        <p id="news-done" tabindex="-1" hidden>Thank you. On a live site, you would now be on the list. This is a demo, so nothing was saved.</p>
+      </div>
       <div class="wrap foot">
-        <div><p class="brand">{site.name}</p><p>Handmade pasta and pizza<br />in Lincoln, Nebraska</p></div>
+        <div><p class="brand">{site.name}</p><p>Handmade pasta and pizza<br />in Lincoln, Nebraska</p><Social /></div>
         <div><h2>Find us</h2><p>{site.street}, {site.district}<br />{site.city}</p><p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p></div>
         <div><h2>Dinner</h2><dl>{hoursTable.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}</dl></div>
-        <nav aria-label="Footer"><h2>Explore</h2>{[...nav, ['Reservations', 'reservations/']].map(([label, path]) => <a href={url(path)}>{label}</a>)}</nav>
+        <nav aria-label="Footer"><h2>Explore</h2><ul>{footerNav.map(([label, path]) => <li><a href={url(path)}>{label}</a></li>)}</ul></nav>
       </div>
       <p class="wrap fine">{site.name} is a fictional restaurant, built as a portfolio sample. The people, reviews, address and phone number are invented. Photography from Unsplash.</p>
     </footer>
     <script>
+      import { demoForm } from '../scripts/forms';
+      demoForm('news', 'news-done');
       const burger = document.getElementById('burger')!;
       const top = document.querySelector('.top')!;
       const set = (open: boolean) => { top.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); };
