@@ -37,10 +37,11 @@ a:hover { text-decoration-thickness: 2px; }
 .sticky { position: sticky; top: 0; z-index: 10; margin-bottom: -1px; }
 .sample { height: 38px; display: grid; place-items: center; background: var(--white); color: var(--ink); font-size: 16px; line-height: 1; padding-inline: 12px; text-align: center; white-space: nowrap; }
 .sample strong { color: var(--red); font-weight: 750; }
-.top { position: relative; display: flex; align-items: center; gap: 26px; height: 82px; padding-block: 0 10px; --s: var(--red); --m: var(--leaf); }
+.top { position: relative; display: flex; align-items: center; gap: 26px; height: 82px; padding-block: 0 10px; --s: var(--red); --m: var(--leaf);
+  --thin: linear-gradient(var(--s) 2px, var(--milk) 0 4px, var(--m) 0 6px, var(--milk) 0 8px, var(--s) 0); }
 .top.red { --s: var(--green); }
 .top.leaf { --m: var(--green); }
-.top::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: linear-gradient(var(--s) 2px, var(--milk) 0 4px, var(--m) 0 6px, var(--milk) 0 8px, var(--s) 0); }
+.top::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: var(--thin); }
 .top .btn { flex: none; }
 .top .menu + .btn { margin-left: -14px; }
 .btn.btn.menu { background: var(--leaf); color: var(--green-deep); }
@@ -60,7 +61,7 @@ a:hover { text-decoration-thickness: 2px; }
   .top .menu { margin-left: auto; }
   .top .menu + .btn { margin-left: 0; }
   #burger { display: block; }
-  .top nav { display: none; position: absolute; inset: calc(100% - 10px) 0 auto; z-index: 1; background: inherit; flex-direction: column; gap: 0; padding: 4px max(5vw, 20px) 24px; border-bottom: 6px solid var(--white); max-height: calc(100dvh - var(--head)); overflow-y: auto; }
+  .top nav { display: none; position: absolute; inset: calc(100% - 10px) 0 auto; z-index: 1; background: var(--thin) bottom / 100% 10px no-repeat border-box; background-color: inherit; flex-direction: column; gap: 0; padding: 4px max(5vw, 20px) 24px; border-bottom: 10px solid transparent; max-height: calc(100dvh - var(--head)); overflow-y: auto; }
   .open nav { display: flex; }
   .top nav a { font: 400 32px/1.2 var(--display); padding: 10px 0; }
 }
